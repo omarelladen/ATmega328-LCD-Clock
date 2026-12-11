@@ -1,4 +1,4 @@
-SKETCH = src/main.ino
+SKETCH = main/main.ino
 PORT = /dev/ttyACM0
 BOARD = "arduino:avr:uno"
 
