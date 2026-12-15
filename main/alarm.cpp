@@ -199,19 +199,17 @@ void Alarm::execute()
     bool found = false;
     int8_t hour_to_check;
     int8_t minute_to_check;
-    int8_t i;
 
-    for (i=0; i < n_repet; i++)
+    for (int8_t i=0; i < n_repet; i++)
     {
         hour_to_check   = hour_start   + i * interval_min_repet / 60;
         minute_to_check = minute_start + i * interval_min_repet % 60;
 
-        if (hour_to_check == date->getHour() &&
+        if (hour_to_check   == date->getHour() &&
             minute_to_check == date->getMinute())
         {
             if (!is_alarm_on)
             {
-                Serial.println(F("Alarm ON"));
                 is_alarm_on = true;
             }
             found = true;
@@ -221,7 +219,6 @@ void Alarm::execute()
 
     if (!found && is_alarm_on)
     {
-        Serial.println(F("Alarm OFF"));
         is_alarm_on = false;
     }
 }

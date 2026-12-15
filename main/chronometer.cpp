@@ -187,7 +187,7 @@ void Chronometer::execute()
     if (hour >= 100)
     {
         is_running = false;
-        hour = 0; // restart
+        hour = 0;  // restart
     }
 
     if (is_running)

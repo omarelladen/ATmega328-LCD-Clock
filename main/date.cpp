@@ -316,9 +316,9 @@ void Date::secondCount()
     }
 
     if ((day == 31 && (month == 4 || month == 6 || month == 9 || month == 11)) ||
-        (day == 29 && month == 2 && year % 4 != 0) ||
-        (day == 30 && month == 2 && year % 4 == 0) ||
-        day == 32)
+        (day == 29 &&  month == 2 && year % 4 != 0) ||
+        (day == 30 &&  month == 2 && year % 4 == 0) ||
+         day == 32)
     {
         day = 1;
         month++;

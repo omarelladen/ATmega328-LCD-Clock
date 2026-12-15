@@ -28,13 +28,13 @@ unsigned long g_bt_delay = 0;
 
 void setup()
 {
-    pinMode(PIN_LCD_LIGHT, INPUT);
+    pinMode(PIN_LCD_LIGHT,  INPUT);
     pinMode(PIN_SHIELD_BTS, INPUT);
+    pinMode(LED_BUILTIN,    OUTPUT);
+
+    digitalWrite(LED_BUILTIN, LOW);
 
     lcd.begin(16, 2);
-
-    Serial.begin(9600);
-    while (!Serial);
 }
 
 void toggleLight()

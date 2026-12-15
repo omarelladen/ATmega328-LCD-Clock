@@ -114,7 +114,9 @@ void Timer::curDown(const int8_t pos_cursor)
 void Timer::toggle()
 {
     if (is_running)
+    {
         is_running = false;
+    }
     else
     {
         is_running = true;
@@ -184,7 +186,7 @@ void Timer::update()
 
 void Timer::execute()
 {
-    if (hour == 0 &&
+    if (hour   == 0 &&
         minute == 0 &&
         second == 0)
     {
