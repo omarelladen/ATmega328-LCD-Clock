@@ -1,9 +1,9 @@
 // Serial pins
-#define PIN_D0  0
-#define PIN_D1  1
+// #define PIN_D0  0
+// #define PIN_D1  1
 
-#define PIN_D2  2
-#define PIN_D3  3
+// #define PIN_D2  2
+// #define PIN_D3  3
 
 // LCD Shield pins
 #define PIN_SHIELD_BTS  A0
@@ -16,25 +16,41 @@
 #define PIN_LCD_LIGHT   10
 
 // SPI pins
-#define PIN_MOSI  11
-#define PIN_MISO  12
-#define PIN_CLK   13
+// #define PIN_MOSI  11
+// #define PIN_MISO  12
+// #define PIN_CLK   13
+
 
 // Analog voltage in A0 for LCD Shield buttons
-#define SEL_THRESHOLD    800
-#define LEFT_THRESHOLD   600
-#define UP_THRESHOLD     400
-#define DOWN_THRESHOLD   200
-#define RIGHT_THRESHOLD  60
+#define TH_SEL    800
+#define TH_LEFT   600
+#define TH_UP     400
+#define TH_DOWN   200
+#define TH_RIGHT  60
+
+#define BT_DEBOUNCE_MS  50
+
 
 // Buttons
-#define BT_NONE    0
-#define BT_SELECT  1
-#define BT_LEFT    2
-#define BT_UP      3
-#define BT_DOWN    4
-#define BT_RIGHT   5
+typedef enum
+{
+    BT_IDLE,
+    BT_SELECT,
+    BT_LEFT,
+    BT_RIGHT,
+    BT_UP,
+    BT_DOWN
 
-#define DEBOUNCE_TIME  50
+} button_t;
 
-#define NUM_SCREENS  6
+// Screens
+typedef enum
+{
+    S_DATE_TIME,
+    S_DATE,
+    S_TIME,
+    S_CHRONO,
+    S_TIMER,
+    S_ALARM
+
+} screen_t;

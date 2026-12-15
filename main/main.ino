@@ -2,8 +2,8 @@
 
 #include "defines.h"
 
-#include "chronometer.h"
 #include "date.h"
+#include "chronometer.h"
 #include "timer.h"
 #include "alarm.h"
 
@@ -20,9 +20,9 @@ Chronometer g_chrono;
 Alarm g_alarm(&g_date);
 
 bool g_light_is_on = true;
-int8_t g_current_menu = 0;
+screen_t g_current_screen = S_DATE_TIME;
+button_t g_prev_bt = BT_IDLE;
 int8_t g_pos_cursor = 0;
-int8_t g_prev_bt_state = BT_NONE;
 unsigned long g_bt_delay = 0;
 
 
@@ -52,12 +52,22 @@ void toggleLight()
     }
 }
 
+void screenIncrement()
+{
+    g_current_screen = static_cast<screen_t>(static_cast<int>(g_current_screen) - 1);
+}
+
+void screenDecrement()
+{
+    g_current_screen = static_cast<screen_t>(static_cast<int>(g_current_screen) + 1);
+}
+
 void btLeft()
 {
-    if (g_current_menu == 1 ||
-        g_current_menu == 2 ||
-        g_current_menu == 3 ||
-        g_current_menu == 4)
+    if (g_current_screen == S_DATE ||
+        g_current_screen == S_TIME ||
+        g_current_screen == S_CHRONO ||
+        g_current_screen == S_TIMER)
     {
         if (g_pos_cursor == 8)
         {
@@ -73,7 +83,7 @@ void btLeft()
             lcd.clear();
         }
     }
-    else if (g_current_menu == 5)
+    else if (g_current_screen == S_ALARM)
     {
         if (g_pos_cursor == 3)
         {
@@ -95,10 +105,10 @@ void btLeft()
 
 void btRight()
 {
-    if (g_current_menu == 1 ||
-        g_current_menu == 2 ||
-        g_current_menu == 3 ||
-        g_current_menu == 4)
+    if (g_current_screen == S_DATE ||
+        g_current_screen == S_TIME ||
+        g_current_screen == S_CHRONO ||
+        g_current_screen == S_TIMER)
     {
         if (g_pos_cursor == 0)
         {
@@ -114,7 +124,7 @@ void btRight()
             lcd.clear();
         }
     }
-    else if (g_current_menu == 5)
+    else if (g_current_screen == S_ALARM)
     {
         if (g_pos_cursor == 0)
         {
@@ -138,29 +148,29 @@ void btUp()
 {
     if (g_pos_cursor == 0)
     {
-       if (g_current_menu > 0)
+        if (g_current_screen != S_DATE_TIME)
         {
-            g_current_menu--;
+            screenIncrement();
             lcd.clear();
         }
     }
     else
     {
-        switch (g_current_menu)
+        switch (g_current_screen)
         {
-        case 1:
+        case S_DATE:
             g_date.curUpDate(g_pos_cursor);
             break;
-        case 2:
+        case S_TIME:
             g_date.curUpTime(g_pos_cursor);
             break;
-        case 3:
+        case S_CHRONO:
             g_chrono.curUp(g_pos_cursor);
             break;
-        case 4:
+        case S_TIMER:
             g_timer.curUp(g_pos_cursor);
             break;
-        case 5:
+        case S_ALARM:
             g_alarm.curUp(g_pos_cursor);
             break;
         default:
@@ -173,29 +183,29 @@ void btDown()
 {
     if (g_pos_cursor == 0)
     {
-        if (g_current_menu < NUM_SCREENS - 1)
+        if (g_current_screen != S_ALARM)
         {
-            g_current_menu++;
+            screenDecrement();
             lcd.clear();
         }
     }
     else
     {
-        switch (g_current_menu)
+        switch (g_current_screen)
         {
-        case 1:
+        case S_DATE:
             g_date.curDownDate(g_pos_cursor);
             break;
-        case 2:
+        case S_TIME:
             g_date.curDownTime(g_pos_cursor);
             break;
-        case 3:
+        case S_CHRONO:
             g_chrono.curDown(g_pos_cursor);
             break;
-        case 4:
+        case S_TIMER:
             g_timer.curDown(g_pos_cursor);
             break;
-        case 5:
+        case S_ALARM:
             g_alarm.curDown(g_pos_cursor);
             break;
         default:
@@ -206,16 +216,16 @@ void btDown()
 
 void btSelect()
 {
-    // Selection action for each menu
-    switch (g_current_menu)
+    // Selection action for each screen
+    switch (g_current_screen)
     {
-    case 0:
+    case S_DATE_TIME:
         toggleLight();
         break;
-    case 3:
+    case S_CHRONO:
         g_chrono.toggle();
         break;
-    case 4:
+    case S_TIMER:
         g_timer.toggle();
         break;
     default:
@@ -223,7 +233,7 @@ void btSelect()
     }
 }
 
-void btReleased(int8_t bt)
+void btReleased(button_t bt)
 {
     if (bt == BT_DOWN)
         btDown();
@@ -239,36 +249,36 @@ void btReleased(int8_t bt)
 
 int8_t checkButtonPress()
 {
-    int8_t bt;
+    button_t bt;
     const int16_t bt_analog_value = analogRead(PIN_SHIELD_BTS);
 
-    if (bt_analog_value < RIGHT_THRESHOLD)
+    if (bt_analog_value < TH_RIGHT)
         bt = BT_RIGHT;
-    else if (bt_analog_value < DOWN_THRESHOLD)
+    else if (bt_analog_value < TH_DOWN)
         bt = BT_UP;
-    else if (bt_analog_value < UP_THRESHOLD)
+    else if (bt_analog_value < TH_UP)
         bt = BT_DOWN;
-    else if (bt_analog_value < LEFT_THRESHOLD)
+    else if (bt_analog_value < TH_LEFT)
         bt = BT_LEFT;
-    else if (bt_analog_value < SEL_THRESHOLD)
+    else if (bt_analog_value < TH_SEL)
         bt = BT_SELECT;
     else
-        bt = BT_NONE;
+        bt = BT_IDLE;
 
     return bt;
 }
 
-void handleButtonPress(const int8_t bt)
+void handleButtonPress(const button_t bt)
 {
-    if ((millis() - g_bt_delay) > DEBOUNCE_TIME)
+    if ((millis() - g_bt_delay) > BT_DEBOUNCE_MS)
     {
-        if ((bt == BT_NONE) && (g_prev_bt_state != BT_NONE))
+        if ((bt == BT_IDLE) && (g_prev_bt != BT_IDLE))
         {
-            btReleased(g_prev_bt_state);
+            btReleased(g_prev_bt);
             g_bt_delay = millis();
         }
     }
-    g_prev_bt_state = bt;
+    g_prev_bt = bt;
 }
 
 
@@ -278,25 +288,25 @@ void loop()
     const int8_t bt_pressed = checkButtonPress();
     handleButtonPress(bt_pressed);
 
-    // Print current menu
-    switch (g_current_menu)
+    // Print current screen
+    switch (g_current_screen)
     {
-    case 0:
+    case S_DATE_TIME:
         g_date.printDateAndTime(&lcd);
         break;
-    case 1:
+    case S_DATE:
         g_date.printDate(&lcd);
         break;
-    case 2:
+    case S_TIME:
         g_date.printTime(&lcd);
         break;
-    case 3:
+    case S_CHRONO:
         g_chrono.print(&lcd);
         break;
-    case 4:
+    case S_TIMER:
         g_timer.print(&lcd);
         break;
-    case 5:
+    case S_ALARM:
         g_alarm.print(&lcd);
         break;
     default:
