@@ -5,7 +5,7 @@
 - Date & Time
 - Timer
 - Chronometer
-- Alarm, difined by:
+- Alarm, defined by:
     - start time
     - number of repetitions
     - interval of repetition in minutes
