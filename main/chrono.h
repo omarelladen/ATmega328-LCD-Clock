@@ -4,7 +4,7 @@
 #include <LiquidCrystal.h>
 
 
-class Chronometer
+class Chrono
 {
 private:
     int8_t second;
@@ -15,8 +15,8 @@ private:
     bool is_running;
 
 public:
-    Chronometer();
-    ~Chronometer();
+    Chrono();
+    ~Chrono();
     void curUp(const int8_t pos_cursor);
     void curDown(const int8_t pos_cursor);
     void toggle();

@@ -1,7 +1,7 @@
-#include "chronometer.h"
+#include "chrono.h"
 
 
-Chronometer::Chronometer():
+Chrono::Chrono():
 second(0),
 minute(0),
 hour(0),
@@ -11,11 +11,11 @@ is_running(false)
 {
 }
 
-Chronometer::~Chronometer()
+Chrono::~Chrono()
 {
 }
 
-void Chronometer::curUp(int8_t pos_cursor)
+void Chrono::curUp(int8_t pos_cursor)
 {
     switch (pos_cursor)
     {
@@ -63,7 +63,7 @@ void Chronometer::curUp(int8_t pos_cursor)
     }
 }
 
-void Chronometer::curDown(int8_t pos_cursor)
+void Chrono::curDown(int8_t pos_cursor)
 {
     switch (pos_cursor)
     {
@@ -111,7 +111,7 @@ void Chronometer::curDown(int8_t pos_cursor)
     }
 }
 
-void Chronometer::toggle()
+void Chrono::toggle()
 {
     if (is_running)
         is_running = false;
@@ -122,7 +122,7 @@ void Chronometer::toggle()
     }
 }
 
-void Chronometer::secondCount()
+void Chrono::secondCount()
 {
     second++;
     if (second == 60)
@@ -137,7 +137,7 @@ void Chronometer::secondCount()
     }
 }
 
-void Chronometer::print(const LiquidCrystal* lcd) const
+void Chrono::print(const LiquidCrystal* lcd) const
 {
     lcd->setCursor(0, 0);
     lcd->print(F("Chrono"));
@@ -172,7 +172,7 @@ void Chronometer::print(const LiquidCrystal* lcd) const
     lcd->print(F(":"));
 }
 
-void Chronometer::update()
+void Chrono::update()
 {
     current_millis = millis();
     if (current_millis - previous_millis >= 1000)
@@ -182,7 +182,7 @@ void Chronometer::update()
     }
 }
 
-void Chronometer::execute()
+void Chrono::execute()
 {
     if (hour >= 100)
     {

@@ -3,7 +3,7 @@
 #include "defines.h"
 
 #include "date.h"
-#include "chronometer.h"
+#include "chrono.h"
 #include "timer.h"
 #include "alarm.h"
 
@@ -14,16 +14,17 @@ LiquidCrystal lcd(PIN_LCD_RS,
                   PIN_LCD_D5,
                   PIN_LCD_D6,
                   PIN_LCD_D7);
-Date g_date;
-Timer g_timer;
-Chronometer g_chrono;
-Alarm g_alarm(&g_date);
+
+Date   g_date;
+Timer  g_timer;
+Chrono g_chrono;
+Alarm  g_alarm(&g_date);
 
 bool g_light_is_on = true;
 screen_t g_current_screen = S_DATE_TIME;
 button_t g_prev_bt = BT_IDLE;
 int8_t g_pos_cursor = 0;
-unsigned long g_bt_delay = 0;
+unsigned long g_last_bt_press = 0;
 
 
 void setup()
@@ -270,12 +271,12 @@ int8_t checkButtonPress()
 
 void handleButtonPress(const button_t bt)
 {
-    if ((millis() - g_bt_delay) > BT_DEBOUNCE_MS)
+    if ((millis() - g_last_bt_press) > BT_DEBOUNCE_MS)
     {
         if ((bt == BT_IDLE) && (g_prev_bt != BT_IDLE))
         {
             btReleased(g_prev_bt);
-            g_bt_delay = millis();
+            g_last_bt_press = millis();
         }
     }
     g_prev_bt = bt;
